@@ -12,8 +12,8 @@ const firebaseConfig = {
   projectId: "cleopatra-store-2006",
   storageBucket: "cleopatra-store-2006.firebasestorage.app",
   messagingSenderId: "1048595619654",
-  appId: "1:1048595619654:web:995e22a28c1ab1ff850f47",
-  measurementId: "G-JRGL33SRKJ"
+  appId: "1:1048595619654:web:75166e0483d9c35b850f47",
+  measurementId: "G-0PMPV4XK06"
 };
 
 const app = initializeApp(firebaseConfig);
