@@ -145,7 +145,7 @@ productForm.appendChild(productMessage);
 async function uploadImageToImageKit(file) {
   // الحصول على بيانات التوثيق من Cloudflare
 const authResponse = await fetch(
-  "https://b9826567.anaqa-store-92z.pages.dev/api/imagekit-auth",
+  "https://anaqa-store-92z.pages.dev/api/imagekit-auth",
   {
     method: "GET",
     cache: "no-store"
