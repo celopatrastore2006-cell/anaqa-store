@@ -1,13 +1,47 @@
-export async function onRequestGet(context) {
+const ALLOWED_ORIGIN = "https://anaqa-store-koat.netlify.app";
+
+export async function onRequest(context) {
+    const request = context.request;
+    const origin = request.headers.get("Origin");
+
+    const headers = {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store",
+        "Vary": "Origin"
+    };
+
+    // السماح لمتجر Netlify فقط
+    if (origin && origin !== ALLOWED_ORIGIN) {
+        return new Response("Origin not allowed", { status: 403 });
+    }
+
+    if (origin === ALLOWED_ORIGIN) {
+        headers["Access-Control-Allow-Origin"] = ALLOWED_ORIGIN;
+        headers["Access-Control-Allow-Methods"] = "GET, OPTIONS";
+        headers["Access-Control-Allow-Headers"] = "Content-Type";
+    }
+
+    // معالجة طلب التحقق المسبق CORS
+    if (request.method === "OPTIONS") {
+        return new Response(null, {
+            status: 204,
+            headers
+        });
+    }
+
+    if (request.method !== "GET") {
+        return new Response("Method not allowed", {
+            status: 405,
+            headers
+        });
+    }
+
     const privateKey = context.env.IMAGEKIT_PRIVATE_KEY;
 
     if (!privateKey) {
         return new Response(
             JSON.stringify({ error: "ImageKit key is missing" }),
-            {
-                status: 500,
-                headers: { "Content-Type": "application/json" }
-            }
+            { status: 500, headers }
         );
     }
 
@@ -15,6 +49,7 @@ export async function onRequestGet(context) {
     const expire = Math.floor(Date.now() / 1000) + 30 * 60;
 
     const encoder = new TextEncoder();
+
     const key = await crypto.subtle.importKey(
         "raw",
         encoder.encode(privateKey),
@@ -35,11 +70,6 @@ export async function onRequestGet(context) {
 
     return new Response(
         JSON.stringify({ token, expire, signature }),
-        {
-            headers: {
-                "Content-Type": "application/json",
-                "Cache-Control": "no-store"
-            }
-        }
+        { status: 200, headers }
     );
 }
