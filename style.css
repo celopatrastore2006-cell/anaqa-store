@@ -23,7 +23,6 @@ body {
 }
 
 /* ===== الشريط العلوي ===== */
-/* ===== الشريط العلوي ===== */
 .header {
     background: var(--dark);
     color: white;
@@ -479,5 +478,94 @@ footer h2 {
 @media (max-width: 380px) {
     .products-grid {
         grid-template-columns: 1fr;
+    }
+}
+/* ===== القائمة الثابتة أسفل الشاشة ===== */
+.header-bottom {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    z-index: 9999;
+
+    background: var(--dark);
+    border-top: 1px solid var(--gold);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+
+    padding: 12px 10px;
+    margin: 0;
+
+    box-shadow: 0 -3px 15px #0003;
+}
+
+.header-bottom .navbar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+}
+
+.header-bottom .navbar a {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.header-bottom .navbar a:hover {
+    color: var(--gold);
+}
+
+.header-bottom .header-actions {
+    display: flex;
+}
+
+.header-bottom button {
+    border: 1px solid var(--gold);
+    background: transparent;
+    color: white;
+    padding: 9px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.header-bottom button:hover {
+    background: var(--gold);
+    color: var(--dark);
+}
+
+/* مساحة حتى لا تغطي القائمة آخر محتوى الصفحة */
+body {
+    padding-bottom: 75px;
+}
+
+/* تنسيق الجوال */
+@media (max-width: 768px) {
+    .header-bottom {
+        justify-content: space-around;
+        gap: 5px;
+        padding: 10px 4px;
+    }
+
+    .header-bottom .navbar {
+        gap: 10px;
+    }
+
+    .header-bottom .navbar a {
+        font-size: 12px;
+    }
+
+    .header-bottom button {
+        padding: 8px;
+        font-size: 12px;
+    }
+
+    body {
+        padding-bottom: 70px;
     }
 }
