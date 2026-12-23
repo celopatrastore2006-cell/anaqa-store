@@ -23,19 +23,31 @@ body {
 }
 
 /* ===== الشريط العلوي ===== */
+/* ===== الشريط العلوي ===== */
 .header {
     background: var(--dark);
     color: white;
     padding: 15px 5%;
+    box-shadow: 0 3px 15px #0002;
+    position: static;
+}
+
+.header-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 20px;
+}
+
+.header-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #ffffff22;
     flex-wrap: wrap;
-    position: sticky;
-    top: 0;
-    z-index: 1000;
-    box-shadow: 0 3px 15px #0002;
 }
 
 .logo {
@@ -56,6 +68,7 @@ body {
 
 .navbar {
     display: flex;
+    align-items: center;
     gap: 20px;
     flex-wrap: wrap;
 }
@@ -75,7 +88,8 @@ body {
     gap: 10px;
 }
 
-.header-actions button {
+.header-actions button,
+.header-bottom > #admin-toggle-btn {
     border: 1px solid var(--gold);
     background: transparent;
     color: white;
@@ -85,7 +99,8 @@ body {
     transition: 0.3s;
 }
 
-.header-actions button:hover {
+.header-actions button:hover,
+.header-bottom > #admin-toggle-btn:hover {
     background: var(--gold);
     color: var(--dark);
 }
@@ -413,20 +428,27 @@ footer h2 {
 }
 
 /* ===== الهاتف ===== */
-@media (max-width: 768px) {
-    .header {
-        justify-content: center;
-    }
+.header {
+    padding: 12px 4%;
+}
 
-    .navbar {
-        justify-content: center;
-        gap: 12px;
-    }
+.header-top {
+    justify-content: space-between;
+}
 
-    .header-actions {
-        justify-content: center;
-    }
+.header-bottom {
+    flex-direction: column;
+    gap: 12px;
+}
 
+.navbar {
+    justify-content: center;
+    gap: 12px;
+}
+
+.header-actions {
+    justify-content: center;
+}
     .hero {
         min-height: 400px;
         text-align: center;
