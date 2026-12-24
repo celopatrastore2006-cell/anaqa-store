@@ -278,36 +278,48 @@ if (productForm) {
 
 /* ===== رفع الصور عبر Cloudflare إلى ImageKit ===== */
 
-async function uploadImageToImageKit(file) {
+/* ===== رفع الصور عبر Netlify إلى ImageKit ===== */
 
-  // التأكد من أن المالك مسجل الدخول
+async function uploadImageToImageKit(file) {
   const user = auth.currentUser;
 
   if (!user || user.uid !== OWNER_UID) {
     throw new Error("يجب تسجيل دخول المالك أولاً.");
   }
 
-  // الحصول على رمز إثبات هوية Firebase
+  // الحصول على رمز تسجيل الدخول
   const idToken = await user.getIdToken();
 
-  // تجهيز بيانات الصورة
-  const formData = new FormData();
+  // تحويل الصورة إلى Base64
+  const base64Data = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
 
-  formData.append("file", file);
-  formData.append(
-    "fileName",
-    `product-${Date.now()}-${file.name}`
-  );
+    reader.onload = () => {
+      const result = reader.result;
+      resolve(result.split(",")[1]);
+    };
 
-  // إرسال الصورة إلى خادم Cloudflare
+    reader.onerror = () => {
+      reject(new Error("تعذرت قراءة الصورة."));
+    };
+
+    reader.readAsDataURL(file);
+  });
+
+  // إرسال الصورة إلى Netlify
   const response = await fetch(
-    "https://anaqa-store-92z.pages.dev/api/imagekit-upload",
+    "/.netlify/functions/imagekit-upload",
     {
       method: "POST",
       headers: {
+        "Content-Type": "application/json",
         "Authorization": `Bearer ${idToken}`
       },
-      body: formData
+      body: JSON.stringify({
+        fileBase64: base64Data,
+        fileName: file.name,
+        mimeType: file.type
+      })
     }
   );
 
@@ -315,7 +327,7 @@ async function uploadImageToImageKit(file) {
 
   if (!response.ok || !result.url) {
     throw new Error(
-      result.error || "فشل رفع الصورة إلى ImageKit"
+      result.error || "فشل رفع الصورة إلى ImageKit."
     );
   }
 
@@ -349,9 +361,9 @@ productForm?.addEventListener("submit", async (event) => {
     return;
   }
 
-  if (imageFile.size > 10 * 1024 * 1024) {
+  if (imageFile.size > 4 * 1024 * 1024) {
     productMessage.textContent =
-      "حجم الصورة يجب ألا يتجاوز 10 ميجابايت.";
+      "حجم الصورة يجب ألا يتجاوز 4 ميجابايت.";
     return;
   }
 
