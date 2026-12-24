@@ -14,12 +14,15 @@ import {
 
 import { db, auth } from "./firebase.js";
 
-// بيانات المتجر
+/* ===== إعدادات المتجر ===== */
+
 const OWNER_UID = "ocF065ICSiV525YG3RYQ1X2AWq32";
 const IMAGEKIT_PUBLIC_KEY = "public_ChlmFKtEm4M/+xeXFYs4QoHqJ5o=";
+
 const productsCollection = collection(db, "products");
 
-// عناصر الصفحة
+/* ===== عناصر الصفحة ===== */
+
 const adminToggleBtn = document.getElementById("admin-toggle-btn");
 const adminLoginPanel = document.getElementById("admin-login-panel");
 const adminLoginForm = document.getElementById("admin-login-form");
@@ -36,28 +39,155 @@ const cartCount = document.getElementById("cart-count");
 const cartItems = document.getElementById("cart-items");
 const cartTotal = document.getElementById("cart-total");
 
+const bottomNav = document.querySelector(".bottom-nav");
+const categoryNav = document.getElementById("category-nav");
+
 let isOwner = false;
 let products = [];
 let cart = [];
 
-// رسائل لوحة الإدارة
+/* ===== رسائل لوحة المالك ===== */
+
 function showAdminMessage(message, color = "red") {
+  if (!adminLoginMessage) return;
+
   adminLoginMessage.textContent = message;
   adminLoginMessage.style.color = color;
 }
 
-// إظهار أو إخفاء لوحة المالك
+/* ===== التنقل بين القوائم السفلية ===== */
+
+function animateNavItem(item) {
+  if (!item) return;
+
+  item.classList.remove("bounce");
+
+  void item.offsetWidth;
+
+  item.classList.add("bounce");
+
+  setTimeout(() => {
+    item.classList.remove("bounce");
+  }, 500);
+}
+
+function setActiveNav(item) {
+  document.querySelectorAll(".nav-item").forEach((nav) => {
+    nav.classList.remove("active");
+  });
+
+  if (item) {
+    item.classList.add("active");
+    animateNavItem(item);
+  }
+}
+
+function showMainNavigation() {
+  if (!bottomNav || !categoryNav) return;
+
+  bottomNav.hidden = false;
+  categoryNav.hidden = true;
+
+  document.querySelectorAll(".nav-item").forEach((item) => {
+    item.classList.remove("active");
+  });
+
+  const homeItem = bottomNav.querySelector('[data-nav="home"]');
+
+  if (homeItem) {
+    homeItem.classList.add("active");
+  }
+}
+
+// فتح قائمة الأقسام
+const categoriesButton = bottomNav?.querySelector(
+  '[data-nav="categories"]'
+);
+
+categoriesButton?.addEventListener("click", (event) => {
+  setActiveNav(event.currentTarget);
+
+  bottomNav.hidden = true;
+  categoryNav.hidden = false;
+
+  const backButton = categoryNav.querySelector(".back-categories");
+  animateNavItem(backButton);
+});
+
+// الرجوع للقائمة الرئيسية
+const backCategoriesButton = categoryNav?.querySelector(
+  ".back-categories"
+);
+
+backCategoriesButton?.addEventListener("click", () => {
+  animateNavItem(backCategoriesButton);
+  showMainNavigation();
+});
+
+// زر الرئيسية
+const homeButton = bottomNav?.querySelector('[data-nav="home"]');
+
+homeButton?.addEventListener("click", (event) => {
+  setActiveNav(event.currentTarget);
+  showMainNavigation();
+
+  document.getElementById("home")?.scrollIntoView({
+    behavior: "smooth"
+  });
+});
+
+// أقسام الملابس
+categoryNav?.querySelectorAll('a[href^="#"]').forEach((link) => {
+  link.addEventListener("click", (event) => {
+    setActiveNav(event.currentTarget);
+
+    const target = document.querySelector(
+      link.getAttribute("href")
+    );
+
+    if (target) {
+      target.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    }
+
+    setTimeout(showMainNavigation, 400);
+  });
+});
+
+// العروض
+const offersLink = bottomNav?.querySelector('a[href="#offers"]');
+
+offersLink?.addEventListener("click", (event) => {
+  setActiveNav(event.currentTarget);
+  showMainNavigation();
+});
+
+// العودة للقائمة الرئيسية عند الضغط على زر السلة
+cartBtn?.addEventListener("click", () => {
+  showMainNavigation();
+});
+
+/* ===== إظهار أو إخفاء لوحة المالك ===== */
+
 function setAdminMode(enabled) {
   isOwner = enabled;
+
   document.body.classList.toggle("is-admin", enabled);
 
-  adminPanel.style.display = enabled ? "block" : "none";
+  if (adminPanel) {
+    adminPanel.style.display = enabled ? "block" : "none";
+  }
 
-  adminToggleBtn.textContent = enabled
-    ? "لوحة المالك"
-    : "دخول المالك";
+  // تغيير النص فقط مع المحافظة على الأيقونة
+  const adminLabel = adminToggleBtn?.querySelector("span:last-child");
 
-  if (!enabled) {
+  if (adminLabel) {
+    adminLabel.textContent = enabled ? "لوحة المالك" : "المالك";
+  }
+
+  if (!enabled && adminLoginPanel) {
     adminLoginPanel.hidden = true;
   }
 
@@ -65,24 +195,24 @@ function setAdminMode(enabled) {
 }
 
 // فتح نافذة تسجيل الدخول
-adminToggleBtn.addEventListener("click", () => {
+adminToggleBtn?.addEventListener("click", () => {
   if (isOwner) {
-    adminPanel.scrollIntoView({
+    adminPanel?.scrollIntoView({
       behavior: "smooth"
     });
-  } else {
+  } else if (adminLoginPanel) {
     adminLoginPanel.hidden = false;
     showAdminMessage("");
   }
 });
 
 // إغلاق نافذة الدخول
-adminLoginClose.addEventListener("click", () => {
+adminLoginClose?.addEventListener("click", () => {
   adminLoginPanel.hidden = true;
 });
 
 // تسجيل دخول المالك
-adminLoginForm.addEventListener("submit", async (event) => {
+adminLoginForm?.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   const email = document.getElementById("admin-email").value.trim();
@@ -116,7 +246,7 @@ adminLoginForm.addEventListener("submit", async (event) => {
   }
 });
 
-// مراقبة حالة تسجيل الدخول
+// متابعة حالة تسجيل الدخول
 onAuthStateChanged(auth, (user) => {
   if (user && user.uid === OWNER_UID) {
     setAdminMode(true);
@@ -126,31 +256,37 @@ onAuthStateChanged(auth, (user) => {
 });
 
 // تسجيل الخروج
-adminLogoutBtn.addEventListener("click", async () => {
+adminLogoutBtn?.addEventListener("click", async () => {
   try {
     await signOut(auth);
     alert("تم تسجيل الخروج بنجاح");
   } catch (error) {
-    console.error(error);
+    console.error("Logout error:", error);
     alert("حدث خطأ أثناء تسجيل الخروج");
   }
 });
 
-// إنشاء رسالة حالة إضافة المنتج
+/* ===== رسالة إضافة المنتج ===== */
+
 const productMessage = document.createElement("p");
 productMessage.id = "product-message";
-productForm.appendChild(productMessage);
 
-// رفع الصورة إلى ImageKit
+if (productForm) {
+  productForm.appendChild(productMessage);
+}
+
+/* ===== رفع الصور إلى ImageKit ===== */
+
 async function uploadImageToImageKit(file) {
+
   // الحصول على بيانات التوثيق من Cloudflare
-const authResponse = await fetch(
-  "https://anaqa-store-92z.pages.dev/api/imagekit-auth",
-  {
-    method: "GET",
-    cache: "no-store"
-  }
-);
+  const authResponse = await fetch(
+    "https://anaqa-store-92z.pages.dev/api/imagekit-auth",
+    {
+      method: "GET",
+      cache: "no-store"
+    }
+  );
 
   if (!authResponse.ok) {
     throw new Error("تعذر الحصول على بيانات توثيق ImageKit");
@@ -162,7 +298,11 @@ const authResponse = await fetch(
   const formData = new FormData();
 
   formData.append("file", file);
-  formData.append("fileName", `product-${Date.now()}-${file.name}`);
+  formData.append(
+    "fileName",
+    `product-${Date.now()}-${file.name}`
+  );
+
   formData.append("publicKey", IMAGEKIT_PUBLIC_KEY);
   formData.append("token", authData.token);
   formData.append("expire", authData.expire);
@@ -186,8 +326,9 @@ const authResponse = await fetch(
   return result.url;
 }
 
-// إضافة منتج جديد
-productForm.addEventListener("submit", async (event) => {
+/* ===== إضافة منتج جديد ===== */
+
+productForm?.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   if (!isOwner || auth.currentUser?.uid !== OWNER_UID) {
@@ -201,17 +342,20 @@ productForm.addEventListener("submit", async (event) => {
   const imageFile = document.getElementById("product-image").files[0];
 
   if (!name || !price || price <= 0 || !imageFile) {
-    productMessage.textContent = "أكمل جميع بيانات المنتج واختر صورته.";
+    productMessage.textContent =
+      "أكمل جميع بيانات المنتج واختر صورته.";
     return;
   }
 
   if (!imageFile.type.startsWith("image/")) {
-    productMessage.textContent = "الملف المختار يجب أن يكون صورة.";
+    productMessage.textContent =
+      "الملف المختار يجب أن يكون صورة.";
     return;
   }
 
   if (imageFile.size > 10 * 1024 * 1024) {
-    productMessage.textContent = "حجم الصورة يجب ألا يتجاوز 10 ميجابايت.";
+    productMessage.textContent =
+      "حجم الصورة يجب ألا يتجاوز 10 ميجابايت.";
     return;
   }
 
@@ -219,9 +363,13 @@ productForm.addEventListener("submit", async (event) => {
     'button[type="submit"]'
   );
 
-  submitButton.disabled = true;
+  if (submitButton) {
+    submitButton.disabled = true;
+  }
+
   productMessage.style.color = "blue";
-  productMessage.textContent = "جارٍ رفع الصورة وإضافة المنتج...";
+  productMessage.textContent =
+    "جارٍ رفع الصورة وإضافة المنتج...";
 
   try {
     const imageUrl = await uploadImageToImageKit(imageFile);
@@ -247,11 +395,14 @@ productForm.addEventListener("submit", async (event) => {
       error.message || "حدث خطأ أثناء إضافة المنتج.";
 
   } finally {
-    submitButton.disabled = false;
+    if (submitButton) {
+      submitButton.disabled = false;
+    }
   }
 });
 
-// إنشاء بطاقة المنتج
+/* ===== إنشاء بطاقة المنتج ===== */
+
 function createProductCard(product) {
   const card = document.createElement("article");
   card.className = "product-card";
@@ -282,9 +433,10 @@ function createProductCard(product) {
 
   info.append(name, price, addToCartBtn);
 
-  // زر الحذف يظهر للمالك فقط
+  // زر الحذف للمالك فقط
   if (isOwner) {
     const deleteBtn = document.createElement("button");
+
     deleteBtn.type = "button";
     deleteBtn.textContent = "حذف المنتج";
     deleteBtn.className = "delete-product-btn";
@@ -301,7 +453,7 @@ function createProductCard(product) {
       try {
         await deleteDoc(doc(db, "products", product.id));
       } catch (error) {
-        console.error(error);
+        console.error("Delete product error:", error);
         alert("تعذر حذف المنتج.");
       }
     });
@@ -314,7 +466,8 @@ function createProductCard(product) {
   return card;
 }
 
-// عرض المنتجات
+/* ===== عرض المنتجات ===== */
+
 function renderProducts() {
   const containers = {
     men: document.getElementById("men-products"),
@@ -323,7 +476,9 @@ function renderProducts() {
   };
 
   Object.values(containers).forEach((container) => {
-    container.replaceChildren();
+    if (container) {
+      container.replaceChildren();
+    }
   });
 
   products.forEach((product) => {
@@ -335,7 +490,8 @@ function renderProducts() {
   });
 }
 
-// متابعة تغييرات المنتجات مباشرة من Firebase
+/* ===== متابعة المنتجات مباشرة من Firebase ===== */
+
 onSnapshot(
   productsCollection,
   (snapshot) => {
@@ -350,6 +506,8 @@ onSnapshot(
     console.error("Products listener error:", error);
   }
 );
+
+/* ===== السلة ===== */
 
 // إضافة منتج إلى السلة
 function addToCart(product) {
@@ -369,8 +527,10 @@ function addToCart(product) {
   renderCart();
 }
 
-// عرض السلة
+// عرض محتويات السلة
 function renderCart() {
+  if (!cartItems) return;
+
   cartItems.replaceChildren();
 
   let total = 0;
@@ -381,8 +541,7 @@ function renderCart() {
     row.className = "cart-item";
 
     const name = document.createElement("span");
-    name.textContent =
-      `${item.name} × ${item.quantity}`;
+    name.textContent = `${item.name} × ${item.quantity}`;
 
     const price = document.createElement("span");
     price.textContent =
@@ -404,16 +563,21 @@ function renderCart() {
     count += item.quantity;
   });
 
-  cartTotal.textContent = total;
-  cartCount.textContent = count;
+  if (cartTotal) {
+    cartTotal.textContent = total;
+  }
+
+  if (cartCount) {
+    cartCount.textContent = count;
+  }
 }
 
 // فتح السلة
-cartBtn.addEventListener("click", () => {
-  cartPanel.classList.add("open");
+cartBtn?.addEventListener("click", () => {
+  cartPanel?.classList.add("open");
 });
 
 // إغلاق السلة
-closeCartBtn.addEventListener("click", () => {
-  cartPanel.classList.remove("open");
+closeCartBtn?.addEventListener("click", () => {
+  cartPanel?.classList.remove("open");
 });

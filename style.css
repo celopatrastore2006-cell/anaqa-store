@@ -20,9 +20,10 @@ body {
     color: var(--text);
     line-height: 1.7;
     overflow-x: hidden;
+    padding-bottom: 110px;
 }
 
-/* ===== الشريط العلوي ===== */
+/* ===== الشريط العلوي والشعار ===== */
 .header {
     background: var(--dark);
     color: white;
@@ -36,17 +37,6 @@ body {
     align-items: center;
     justify-content: space-between;
     gap: 20px;
-}
-
-.header-bottom {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 22px;
-    margin-top: 14px;
-    padding-top: 12px;
-    border-top: 1px solid #ffffff22;
-    flex-wrap: wrap;
 }
 
 .logo {
@@ -65,50 +55,109 @@ body {
     text-align: center;
 }
 
-.navbar {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    flex-wrap: wrap;
+/* إخفاء التنقل القديم إن وجد */
+.header .navbar {
+    display: none;
 }
 
-.navbar a {
+/* ===== القائمة السفلية الثابتة ===== */
+.header-bottom {
+    position: fixed;
+    bottom: 12px;
+    left: 3%;
+    width: 94%;
+    z-index: 9999;
+    margin: 0;
+    padding: 12px 5px;
+    background: var(--dark);
+    border: 1px solid var(--gold);
+    border-radius: 18px;
+    box-shadow: 0 -3px 20px #0004;
+}
+
+.bottom-nav,
+.category-nav {
+    display: grid;
+    align-items: center;
+    justify-items: center;
+    gap: 3px;
+    width: 100%;
+}
+
+.bottom-nav {
+    grid-template-columns: repeat(5, 1fr);
+}
+
+.category-nav {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+/* إخفاء القائمة غير المستخدمة */
+.bottom-nav[hidden],
+.category-nav[hidden] {
+    display: none !important;
+}
+
+/* عناصر القائمة */
+.nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 0;
+    width: 100%;
+    padding: 7px 2px;
+    border: none;
+    background: transparent;
     color: white;
     text-decoration: none;
-    transition: 0.3s;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: color 0.25s, transform 0.25s;
 }
 
-.navbar a:hover {
+.nav-icon {
+    font-size: 27px;
+    line-height: 1.2;
+    transition: transform 0.25s;
+}
+
+.nav-item:hover,
+.nav-item.active {
     color: var(--gold);
 }
 
-.header-actions {
-    display: flex;
-    gap: 10px;
+.nav-item:active {
+    transform: scale(0.92);
 }
 
-.header-actions button,
-.header-bottom > #admin-toggle-btn {
-    border: 1px solid var(--gold);
-    background: transparent;
-    color: white;
-    padding: 9px 15px;
-    border-radius: 5px;
-    cursor: pointer;
-    transition: 0.3s;
+/* حركة الأيقونات */
+.nav-item.bounce .nav-icon {
+    animation: navJump 0.45s ease;
 }
 
-.header-actions button:hover,
-.header-bottom > #admin-toggle-btn:hover {
-    background: var(--gold);
-    color: var(--dark);
+@keyframes navJump {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    40% {
+        transform: translateY(-10px);
+    }
+    70% {
+        transform: translateY(2px);
+    }
 }
 
+/* رقم السلة */
 #cart-count {
+    display: inline-block;
     background: var(--gold);
     color: var(--dark);
     border-radius: 50%;
-    padding: 1px 6px;
+    padding: 1px 5px;
+    font-size: 10px;
     font-weight: bold;
 }
 
@@ -218,7 +267,6 @@ body {
     text-align: center;
 }
 
-/* بطاقة المنتج */
 .product-card {
     background: white;
     border-radius: 10px;
@@ -403,7 +451,7 @@ footer h2 {
     letter-spacing: 3px;
 }
 
-/* ===== الحركات ===== */
+/* ===== الحركات العامة ===== */
 @keyframes fadeIn {
     from {
         opacity: 0;
@@ -426,28 +474,12 @@ footer h2 {
     }
 }
 
-/* ===== الهاتف ===== */
-.header {
-    padding: 12px 4%;
-}
+/* ===== تنسيق الأجهزة اللوحية والهواتف ===== */
+@media (max-width: 768px) {
+    .header {
+        padding: 12px 4%;
+    }
 
-.header-top {
-    justify-content: space-between;
-}
-
-.header-bottom {
-    flex-direction: column;
-    gap: 12px;
-}
-
-.navbar {
-    justify-content: center;
-    gap: 12px;
-}
-
-.header-actions {
-    justify-content: center;
-}
     .hero {
         min-height: 400px;
         text-align: center;
@@ -473,99 +505,38 @@ footer h2 {
         margin: 25px 15px;
         padding: 20px;
     }
+
+    .header-bottom {
+        bottom: 8px;
+        left: 2%;
+        width: 96%;
+        padding: 9px 3px;
+    }
+
+    .nav-item {
+        font-size: 11px;
+    }
+
+    .nav-icon {
+        font-size: 25px;
+    }
+
+    body {
+        padding-bottom: 100px;
+    }
 }
 
+/* ===== الهواتف الصغيرة ===== */
 @media (max-width: 380px) {
     .products-grid {
         grid-template-columns: 1fr;
     }
-}
-/* ===== القائمة الثابتة أسفل الشاشة ===== */
-.header-bottom {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    z-index: 9999;
 
-    background: var(--dark);
-    border-top: 1px solid var(--gold);
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 15px;
-
-    padding: 12px 10px;
-    margin: 0;
-
-    box-shadow: 0 -3px 15px #0003;
-}
-
-.header-bottom .navbar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 18px;
-}
-
-.header-bottom .navbar a {
-    color: white;
-    text-decoration: none;
-    font-size: 14px;
-    white-space: nowrap;
-}
-
-.header-bottom .navbar a:hover {
-    color: var(--gold);
-}
-
-.header-bottom .header-actions {
-    display: flex;
-}
-
-.header-bottom button {
-    border: 1px solid var(--gold);
-    background: transparent;
-    color: white;
-    padding: 9px 12px;
-    border-radius: 5px;
-    cursor: pointer;
-    white-space: nowrap;
-}
-
-.header-bottom button:hover {
-    background: var(--gold);
-    color: var(--dark);
-}
-
-/* مساحة حتى لا تغطي القائمة آخر محتوى الصفحة */
-body {
-    padding-bottom: 75px;
-}
-
-/* تنسيق الجوال */
-@media (max-width: 768px) {
-    .header-bottom {
-        justify-content: space-around;
-        gap: 5px;
-        padding: 10px 4px;
+    .nav-item {
+        font-size: 10px;
     }
 
-    .header-bottom .navbar {
-        gap: 10px;
-    }
-
-    .header-bottom .navbar a {
-        font-size: 12px;
-    }
-
-    .header-bottom button {
-        padding: 8px;
-        font-size: 12px;
-    }
-
-    body {
-        padding-bottom: 70px;
+    .nav-icon {
+        font-size: 23px;
     }
 }
