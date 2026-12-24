@@ -276,22 +276,19 @@ if (productForm) {
 
 /* ===== رفع الصور إلى ImageKit ===== */
 
+/* ===== رفع الصور عبر Cloudflare إلى ImageKit ===== */
+
 async function uploadImageToImageKit(file) {
 
-  // الحصول على بيانات التوثيق من Cloudflare
-  const authResponse = await fetch(
-    "https://anaqa-store-92z.pages.dev/api/imagekit-auth",
-    {
-      method: "GET",
-      cache: "no-store"
-    }
-  );
+  // التأكد من أن المالك مسجل الدخول
+  const user = auth.currentUser;
 
-  if (!authResponse.ok) {
-    throw new Error("تعذر الحصول على بيانات توثيق ImageKit");
+  if (!user || user.uid !== OWNER_UID) {
+    throw new Error("يجب تسجيل دخول المالك أولاً.");
   }
 
-  const authData = await authResponse.json();
+  // الحصول على رمز إثبات هوية Firebase
+  const idToken = await user.getIdToken();
 
   // تجهيز بيانات الصورة
   const formData = new FormData();
@@ -302,16 +299,14 @@ async function uploadImageToImageKit(file) {
     `product-${Date.now()}-${file.name}`
   );
 
-  formData.append("publicKey", IMAGEKIT_PUBLIC_KEY);
-  formData.append("token", authData.token);
-  formData.append("expire", authData.expire);
-  formData.append("signature", authData.signature);
-
-  // إرسال الصورة إلى ImageKit
+  // إرسال الصورة إلى خادم Cloudflare
   const response = await fetch(
-    "https://upload.imagekit.io/api/v1/files/upload",
+    "https://anaqa-store-92z.pages.dev/api/imagekit-upload",
     {
       method: "POST",
+      headers: {
+        "Authorization": `Bearer ${idToken}`
+      },
       body: formData
     }
   );
@@ -319,7 +314,9 @@ async function uploadImageToImageKit(file) {
   const result = await response.json();
 
   if (!response.ok || !result.url) {
-    throw new Error(result.message || "فشل رفع الصورة");
+    throw new Error(
+      result.error || "فشل رفع الصورة إلى ImageKit"
+    );
   }
 
   return result.url;
