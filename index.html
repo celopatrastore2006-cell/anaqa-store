@@ -11,31 +11,77 @@
 
 <body>
 
-    <!-- الشريط العلوي -->
+
+<!-- الشعار العلوي -->
 <header class="header">
+    <div class="header-top">
+        <a href="#home" class="logo">
+            <span>CLEOPATRA</span>
+            <small>FASHION STORE</small>
+        </a>
+    </div>
+</header>
+
+<!-- القائمة الرئيسية أسفل الشاشة -->
 <div class="header-bottom">
 
-    <nav class="navbar">
-        <a href="#home">الرئيسية</a>
-        <a href="#men">رجالي</a>
-        <a href="#women">نسائي</a>
-        <a href="#kids">أطفال</a>
-        <a href="#offers">العروض</a>
+    <nav class="bottom-nav">
+
+        <button class="nav-item active" data-nav="home" type="button">
+            <span class="nav-icon">⌂</span>
+            <span>الرئيسية</span>
+        </button>
+
+        <button class="nav-item" data-nav="categories" type="button">
+            <span class="nav-icon">▦</span>
+            <span>الأقسام</span>
+        </button>
+
+        <a class="nav-item" href="#offers">
+            <span class="nav-icon">♢</span>
+            <span>العروض</span>
+        </a>
+
+        <button class="nav-item" id="cart-btn" type="button">
+            <span class="nav-icon">🛍</span>
+            <span>السلة <span id="cart-count">0</span></span>
+        </button>
+
+        <button class="nav-item" id="admin-toggle-btn" type="button">
+            <span class="nav-icon">♙</span>
+            <span>المالك</span>
+        </button>
+
     </nav>
 
-    <div class="header-actions">
-        <button id="cart-btn" type="button">
-            <span>السلة</span>
-            <span id="cart-count">0</span>
-        </button>
-    </div>
+    <!-- أقسام الملابس -->
+    <nav class="category-nav" id="category-nav" hidden>
 
-    <button id="admin-toggle-btn" type="button">
-        دخول المالك
-    </button>
+        <button class="nav-item back-categories" type="button">
+            <span class="nav-icon">↩</span>
+            <span>رجوع</span>
+        </button>
+
+        <a class="nav-item" href="#men">
+            <span class="nav-icon">♧</span>
+            <span>رجالي</span>
+        </a>
+
+        <a class="nav-item" href="#women">
+            <span class="nav-icon">♡</span>
+            <span>نسائي</span>
+        </a>
+
+        <a class="nav-item" href="#kids">
+            <span class="nav-icon">♧</span>
+            <span>أطفال</span>
+        </a>
+
+    </nav>
 
 </div>
-</header>
+
+
     <section id="admin-login-panel" hidden>
     <h2>دخول المالك</h2>
 
@@ -83,17 +129,6 @@
                 <a href="#men" class="hero-btn">
                     تسوق الآن
                 </a>
-            </div>
-        </section>
-
-        <!-- الأقسام -->
-        <section class="categories">
-            <h2>تسوق حسب القسم</h2>
-
-            <div class="category-links">
-                <a href="#men">الملابس الرجالية</a>
-                <a href="#women">الملابس النسائية</a>
-                <a href="#kids">ملابس الأطفال</a>
             </div>
         </section>
 

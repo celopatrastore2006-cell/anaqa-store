@@ -152,7 +152,6 @@ categoryNav?.querySelectorAll('a[href^="#"]').forEach((link) => {
       });
     }
 
-    setTimeout(showMainNavigation, 400);
   });
 });
 

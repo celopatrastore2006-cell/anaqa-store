@@ -540,3 +540,96 @@ footer h2 {
         font-size: 23px;
     }
 }
+
+/* ===== إصلاح القائمة السفلية ===== */
+
+.header {
+    position: relative !important;
+    top: auto !important;
+    z-index: 10;
+}
+
+.header-top {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.header-bottom {
+    position: fixed !important;
+    bottom: 12px !important;
+    left: 3% !important;
+    width: 94% !important;
+    z-index: 99999 !important;
+    background: #171717 !important;
+    border: 1px solid #c5a15a;
+    border-radius: 20px;
+    padding: 10px 5px;
+    display: block !important;
+}
+
+.bottom-nav {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: center;
+    gap: 2px;
+}
+
+.category-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: center;
+    gap: 2px;
+}
+
+.bottom-nav[hidden],
+.category-nav[hidden] {
+    display: none !important;
+}
+
+.nav-item {
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 0;
+    padding: 8px 2px;
+    border: 0;
+    background: transparent;
+    color: #f8f5ef;
+    text-decoration: none;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.nav-icon {
+    font-size: 23px;
+    color: #c5a15a;
+}
+
+.nav-item.active {
+    color: #c5a15a;
+}
+
+.nav-item:active .nav-icon {
+    animation: navBounce 0.35s ease;
+}
+
+@keyframes navBounce {
+    50% {
+        transform: translateY(-6px);
+    }
+}
+
+body {
+    padding-bottom: 110px !important;
+}
+/* إخفاء شارة Netlify */
+#netlify-badge,
+.netlify-badge,
+a[href*="netlify.com"] {
+    display: none !important;
+}
